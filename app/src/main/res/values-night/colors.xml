@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_page">#111614</color>
+    <color name="bg_surface">#1B231F</color>
+    <color name="bg_surface_alt">#242F2A</color>
+    <color name="border_subtle">#303E37</color>
+    <color name="text_primary">#EEF3F0</color>
+    <color name="text_secondary">#B0BCB6</color>
+    <color name="brand_primary">#78C299</color>
+    <color name="brand_primary_pressed">#5EA980</color>
+    <color name="brand_on_primary">#0E2017</color>
+    <color name="brand_soft">#1E3529</color>
+    <color name="accent_amber">#E6A660</color>
+    <color name="accent_soft">#362717</color>
+    <color name="danger">#F08A80</color>
+    <color name="danger_soft">#3A201E</color>
+    <color name="status_bar">#111614</color>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Guguk Sesli Saat</string>
+    <string name="notif_channel_name">Saat Seslendirme</string>
+    <string name="notif_channel_desc">Guguk sesi ve saat duyurusu oynatılırken sessiz bildirim gösterir.</string>
+    <string name="notif_title">Guguk Sesli Saat</string>
+    <string name="notif_playing">Saat seslendiriliyor…</string>
+    <string name="notif_waiting">Ekran okuyucu bekleniyor…</string>
+    <string name="action_stop">Durdur</string>
+</resources>
