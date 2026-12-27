@@ -3,9 +3,13 @@ name: Build APK
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -27,8 +31,33 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
+      - name: Prepare named APK
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+            cp app/build/outputs/apk/debug/app-debug.apk "GugukSesliSaat-${TAG}.apk"
+            echo "RELEASE_APK=GugukSesliSaat-${TAG}.apk" >> "$GITHUB_ENV"
+          else
+            cp app/build/outputs/apk/debug/app-debug.apk "GugukSesliSaat-debug.apk"
+            echo "RELEASE_APK=GugukSesliSaat-debug.apk" >> "$GITHUB_ENV"
+          fi
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: GugukSesliSaat-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.RELEASE_APK }}
+
+      - name: Create GitHub Release and upload APK
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${RELEASE_APK}" --clobber
+          else
+            gh release create "${TAG}" "${RELEASE_APK}" \
+              --title "Guguk Sesli Saat ${TAG}" \
+              --notes "Guguk Sesli Saat ${TAG} — Android 8.0+ (API 26–35) APK. Önce guguk sesi, ardından 24 saat düzeninde Türkçe saat seslendirme, esnek zamanlama ve TalkBack/ekran okuyucu uyumu."
+          fi
