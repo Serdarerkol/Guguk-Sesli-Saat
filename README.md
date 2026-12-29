@@ -50,5 +50,12 @@ app/build/outputs/apk/debug/app-debug.apk
 ```
 
 ## Gereksinimler
-- Android 8.0 (API 26) veya üzeri
-- Cihazda Türkçe destekli bir TTS (Metinden Sese) motoru (örn. Google Konuşma Hizmetleri)
+- **Android:** Android 8.0 (API 26) veya üzeri ve Türkçe destekli bir TTS motoru
+- **iOS:** iOS 16.0 veya üzeri (`ios/GugukSesliSaat.xcodeproj`)
+
+## iOS (iPhone / iPad) Sürümü
+iOS sürümü `ios/` dizininde SwiftUI ve `AVFoundation` kullanılarak oluşturulmuştur:
+- **Canlı Masaüstü Modu:** Uygulama açıkken sentezlenmiş guguk sesi + `AVSpeechSynthesizer` ile sınırsız canlı seslendirme.
+- **Kilitli Ekran / Arka Plan Bildirimleri:** `UNUserNotificationCenter` için `Library/Sounds/` altına `[guguk sesi + bekleme + Türkçe saat]` WAV sesleri önceden üretilir ve yaklaşan 60 zamanlama `.timeSensitive` bildirim olarak planlanır.
+- **Derleme:** `ios/GugukSesliSaat.xcodeproj` dosyasını Mac üzerinde Xcode ile açıp imzalayarak iPhone'a yükleyebilir veya GitHub Actions (*Build iOS App*) iş akışıyla imzasız `.ipa` üretebilirsiniz.
+

@@ -1,0 +1,277 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AA000101 /* GugukSesliSaatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000201 /* GugukSesliSaatApp.swift */; };
+		AA000102 /* AppPrefs.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000202 /* AppPrefs.swift */; };
+		AA000103 /* CuckooSynthesizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000203 /* CuckooSynthesizer.swift */; };
+		AA000104 /* ScheduleCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000204 /* ScheduleCalculator.swift */; };
+		AA000105 /* TimeSpeakerFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000205 /* TimeSpeakerFormatter.swift */; };
+		AA000106 /* ClockPlaybackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000206 /* ClockPlaybackManager.swift */; };
+		AA000107 /* SpeechAudioRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000207 /* SpeechAudioRenderer.swift */; };
+		AA000108 /* NotificationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000208 /* NotificationScheduler.swift */; };
+		AA000109 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000209 /* ContentView.swift */; };
+		AA000110 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000210 /* Theme.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		AA000200 /* GugukSesliSaat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GugukSesliSaat.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA000201 /* GugukSesliSaatApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GugukSesliSaatApp.swift; sourceTree = "<group>"; };
+		AA000202 /* AppPrefs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPrefs.swift; sourceTree = "<group>"; };
+		AA000203 /* CuckooSynthesizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CuckooSynthesizer.swift; sourceTree = "<group>"; };
+		AA000204 /* ScheduleCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleCalculator.swift; sourceTree = "<group>"; };
+		AA000205 /* TimeSpeakerFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeSpeakerFormatter.swift; sourceTree = "<group>"; };
+		AA000206 /* ClockPlaybackManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockPlaybackManager.swift; sourceTree = "<group>"; };
+		AA000207 /* SpeechAudioRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechAudioRenderer.swift; sourceTree = "<group>"; };
+		AA000208 /* NotificationScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationScheduler.swift; sourceTree = "<group>"; };
+		AA000209 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		AA000210 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		AA000211 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AA000300 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AA000400 = {
+			isa = PBXGroup;
+			children = (
+				AA000401 /* GugukSesliSaat */,
+				AA000402 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AA000401 /* GugukSesliSaat */ = {
+			isa = PBXGroup;
+			children = (
+				AA000201 /* GugukSesliSaatApp.swift */,
+				AA000211 /* Info.plist */,
+				AA000403 /* Core */,
+				AA000404 /* Audio */,
+				AA000405 /* Scheduling */,
+				AA000406 /* UI */,
+			);
+			path = GugukSesliSaat;
+			sourceTree = "<group>";
+		};
+		AA000402 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AA000200 /* GugukSesliSaat.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AA000403 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				AA000202 /* AppPrefs.swift */,
+				AA000203 /* CuckooSynthesizer.swift */,
+				AA000204 /* ScheduleCalculator.swift */,
+				AA000205 /* TimeSpeakerFormatter.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		AA000404 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				AA000206 /* ClockPlaybackManager.swift */,
+				AA000207 /* SpeechAudioRenderer.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+		AA000405 /* Scheduling */ = {
+			isa = PBXGroup;
+			children = (
+				AA000208 /* NotificationScheduler.swift */,
+			);
+			path = Scheduling;
+			sourceTree = "<group>";
+		};
+		AA000406 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				AA000209 /* ContentView.swift */,
+				AA000210 /* Theme.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AA000500 /* GugukSesliSaat */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA000601 /* Build configuration list for PBXNativeTarget "GugukSesliSaat" */;
+			buildPhases = (
+				AA000301 /* Sources */,
+				AA000300 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GugukSesliSaat;
+			productName = GugukSesliSaat;
+			productReference = AA000200 /* GugukSesliSaat.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AA000700 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1540;
+				LastUpgradeCheck = 1540;
+				TargetAttributes = {
+					AA000500 = {
+						CreatedOnToolsVersion = 15.4;
+					};
+				};
+			};
+			buildConfigurationList = AA000600 /* Build configuration list for PBXProject "GugukSesliSaat" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = tr;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				tr,
+				en,
+				Base,
+			);
+			mainGroup = AA000400;
+			productRefGroup = AA000402 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AA000500 /* GugukSesliSaat */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AA000301 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA000101 /* GugukSesliSaatApp.swift in Sources */,
+				AA000102 /* AppPrefs.swift in Sources */,
+				AA000103 /* CuckooSynthesizer.swift in Sources */,
+				AA000104 /* ScheduleCalculator.swift in Sources */,
+				AA000105 /* TimeSpeakerFormatter.swift in Sources */,
+				AA000106 /* ClockPlaybackManager.swift in Sources */,
+				AA000107 /* SpeechAudioRenderer.swift in Sources */,
+				AA000108 /* NotificationScheduler.swift in Sources */,
+				AA000109 /* ContentView.swift in Sources */,
+				AA000110 /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		AA000801 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		AA000802 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		AA000803 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GugukSesliSaat/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.serdarerkol.guguksaat;
+				PRODUCT_NAME = GugukSesliSaat;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AA000804 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GugukSesliSaat/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.serdarerkol.guguksaat;
+				PRODUCT_NAME = GugukSesliSaat;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AA000600 /* Build configuration list for PBXProject "GugukSesliSaat" */ = {
+			isa = XCBuildConfigurationList;
+			buildConfigurations = (
+				AA000801 /* Debug */,
+				AA000802 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA000601 /* Build configuration list for PBXNativeTarget "GugukSesliSaat" */ = {
+			isa = XCBuildConfigurationList;
+			buildConfigurations = (
+				AA000803 /* Debug */,
+				AA000804 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = AA000700 /* Project object */;
+}
