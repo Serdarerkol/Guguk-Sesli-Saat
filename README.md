@@ -4,8 +4,9 @@ Android için **tamamen reklamsız, sıfır dış bağımlılıklı, ekran okuyu
 
 ## Özellikler
 
-- **Önce Guguk Sesi, Sonra Saat:** Her seslendirmeden önce sentezlenmiş sıcak ahşap guguk saati sesi (*gu-guk*) çalar, ardından saati Türkçe okur.
-  - Seçenekler: `2 kez gu-guk (Klasik)`, `1 kez gu-guk`, `Saate göre (1–12 kez)` veya `Kapalı`.
+- **Önce Guguk Sesi, Sonra Saat:** Her seslendirmeden önce sentezlenmiş guguk saati sesi (*gu-guk*) çalar, ardından saati Türkçe okur.
+  - Ses tonu: `Gerçekçi ahşap guguk (Orijinal - Varsayılan)` (mekanik körük/mandal tıkırtısı, ahşap düdük harmonikleri ve oda akustiği) veya `Klasik yumuşak flüt`.
+  - Sayı seçenekleri: `2 kez gu-guk (Klasik)`, `1 kez gu-guk`, `Saate göre (1–12 kez)` veya `Kapalı`.
   - Guguk sesi sonrası bekleme süresi ayarlanabilir (`150 ms` – `1200 ms`).
   - Özel zaman ve ara dakikalarda guguk sesi çalınması isteğe bağlı açılıp kapatılabilir.
 - **24 Saat Düzenine Göre Net Türkçe Seslendirme:**

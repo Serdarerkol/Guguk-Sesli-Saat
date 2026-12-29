@@ -22,6 +22,7 @@ public final class AppPrefs {
     public static final String KEY_CUSTOM_TIMES = "ozel_zamanlar";
 
     public static final String KEY_CUCKOO_MODE = "guguk_mod";
+    public static final String KEY_CUCKOO_SOUND_STYLE = "guguk_ses_tipi";
     public static final String KEY_CUCKOO_CUSTOM = "guguk_ozel";
     public static final String KEY_PAUSE_AFTER_CUCKOO_MS = "guguk_bekleme_ms";
 
@@ -98,6 +99,14 @@ public final class AppPrefs {
 
     public static void setCuckooMode(Context ctx, int mode) {
         prefs(ctx).edit().putInt(KEY_CUCKOO_MODE, mode).apply();
+    }
+
+    public static int getCuckooSoundStyle(Context ctx) {
+        return prefs(ctx).getInt(KEY_CUCKOO_SOUND_STYLE, CuckooSynthesizer.SOUND_REALISTIC);
+    }
+
+    public static void setCuckooSoundStyle(Context ctx, int style) {
+        prefs(ctx).edit().putInt(KEY_CUCKOO_SOUND_STYLE, style).apply();
     }
 
     public static boolean isCuckooOnCustomTimes(Context ctx) {

@@ -14,14 +14,27 @@ public final class CuckooSynthesizer {
     public static final int MODE_BY_HOUR = 2;  // 1..12x depending on hour
     public static final int MODE_OFF = 3;      // No cuckoo sound
 
-    private static final double NOTE_GU_HZ = 698.46;   // F5
-    private static final double NOTE_GUK_HZ = 587.33;  // D5 (warm minor third)
+    public static final int SOUND_REALISTIC = 0; // Orijinal Gerçekçi Guguk Saati (Varsayılan)
+    public static final int SOUND_CLASSIC = 1;   // Klasik Yumuşak Flüt
 
-    private static final double GU_SEC = 0.165;
-    private static final double INTRA_GAP_SEC = 0.105;
-    private static final double GUK_SEC = 0.215;
-    private static final double CALL_GAP_SEC = 0.360;
-    private static final double TAIL_SEC = 0.080;
+    // Classic mode (v2.0 smooth flute) constants
+    private static final double CLASSIC_GU_HZ = 698.46;   // F5
+    private static final double CLASSIC_GUK_HZ = 587.33;  // D5
+    private static final double CLASSIC_GU_SEC = 0.165;
+    private static final double CLASSIC_INTRA_GAP_SEC = 0.105;
+    private static final double CLASSIC_GUK_SEC = 0.215;
+    private static final double CLASSIC_CALL_GAP_SEC = 0.360;
+    private static final double CLASSIC_TAIL_SEC = 0.080;
+
+    // Realistic Black Forest cuckoo clock constants (G5 -> E5 minor third wooden pipes)
+    private static final double REAL_GU_HZ = 783.99;      // G5
+    private static final double REAL_GUK_HZ = 659.25;     // E5
+    private static final double REAL_LEAD_IN_SEC = 0.035; // Room for initial wooden latch
+    private static final double REAL_GU_SEC = 0.145;
+    private static final double REAL_INTRA_GAP_SEC = 0.095;
+    private static final double REAL_GUK_SEC = 0.190;
+    private static final double REAL_CALL_GAP_SEC = 0.340;
+    private static final double REAL_TAIL_SEC = 0.180;    // Natural wooden cabinet & room decay
 
     private CuckooSynthesizer() {}
 
@@ -44,37 +57,96 @@ public final class CuckooSynthesizer {
     }
 
     /**
-     * Generates a 16-bit mono PCM buffer for the requested number of "gu-guk" calls.
-     *
-     * @param callCount number of "gu-guk" repeats (clamped 0..12)
-     * @param volume    gain factor 0.0f..1.0f
+     * Generates a 16-bit mono PCM buffer using the default realistic cuckoo sound.
      */
     public static short[] synthesize(int callCount, float volume) {
+        return synthesize(callCount, volume, SOUND_REALISTIC);
+    }
+
+    /**
+     * Generates a 16-bit mono PCM buffer for the requested number of "gu-guk" calls
+     * and sound style.
+     *
+     * @param callCount  number of "gu-guk" repeats (clamped 0..12)
+     * @param volume     gain factor 0.0f..1.0f
+     * @param soundStyle SOUND_REALISTIC or SOUND_CLASSIC
+     */
+    public static short[] synthesize(int callCount, float volume, int soundStyle) {
         int calls = Math.max(0, Math.min(12, callCount));
         if (calls == 0 || volume <= 0.001f) {
             return new short[0];
         }
 
-        double callDurSec = GU_SEC + INTRA_GAP_SEC + GUK_SEC;
-        double totalSec = calls * callDurSec + Math.max(0, calls - 1) * CALL_GAP_SEC + TAIL_SEC;
+        if (soundStyle == SOUND_CLASSIC) {
+            return synthesizeClassic(calls, volume);
+        }
+        return synthesizeRealistic(calls, volume);
+    }
+
+    /**
+     * Approximate duration of the synthesized audio in milliseconds.
+     */
+    public static long durationMs(int sampleCount) {
+        return (sampleCount * 1000L) / SAMPLE_RATE;
+    }
+
+    private static short[] synthesizeRealistic(int calls, float volume) {
+        double callDurSec = REAL_GU_SEC + REAL_INTRA_GAP_SEC + REAL_GUK_SEC;
+        double totalSec = REAL_LEAD_IN_SEC + calls * callDurSec
+                + Math.max(0, calls - 1) * REAL_CALL_GAP_SEC + REAL_TAIL_SEC;
+        int totalSamples = (int) Math.ceil(totalSec * SAMPLE_RATE);
+        double[] dry = new double[totalSamples];
+
+        long seed = 0xC0C0A1B2C3D4L;
+
+        // Subtle initial wooden door / bellows latch sound
+        seed = renderMechanicalClick(dry, (int) Math.round(0.006 * SAMPLE_RATE), 0.13, seed);
+
+        for (int c = 0; c < calls; c++) {
+            double baseSec = REAL_LEAD_IN_SEC + c * (callDurSec + REAL_CALL_GAP_SEC);
+            if (c > 0) {
+                // Very soft bellows reset tick before subsequent calls
+                int tickStart = Math.max(0, (int) Math.round((baseSec - 0.024) * SAMPLE_RATE));
+                seed = renderMechanicalClick(dry, tickStart, 0.055, seed);
+            }
+
+            int guStart = (int) Math.round(baseSec * SAMPLE_RATE);
+            int gukStart = (int) Math.round((baseSec + REAL_GU_SEC + REAL_INTRA_GAP_SEC) * SAMPLE_RATE);
+
+            // Subtle organic variation per call (like real mechanical bellows)
+            double pitchMul = 1.0 + ((c % 3 == 1) ? -0.003 : (c % 3 == 2 ? 0.002 : 0.0));
+            double ampMul = (c % 2 == 0) ? 1.0 : 0.96;
+
+            seed = renderRealisticPipeNote(dry, guStart, REAL_GU_SEC, REAL_GU_HZ * pitchMul, 0.92 * ampMul, seed, true);
+            seed = renderRealisticPipeNote(dry, gukStart, REAL_GUK_SEC, REAL_GUK_HZ * pitchMul, 1.00 * ampMul, seed, false);
+        }
+
+        double[] wet = applyWoodCabinetAndRoomReverb(dry);
+        return normalizeToPcm16(wet, volume);
+    }
+
+    private static short[] synthesizeClassic(int calls, float volume) {
+        double callDurSec = CLASSIC_GU_SEC + CLASSIC_INTRA_GAP_SEC + CLASSIC_GUK_SEC;
+        double totalSec = calls * callDurSec + Math.max(0, calls - 1) * CLASSIC_CALL_GAP_SEC + CLASSIC_TAIL_SEC;
         int totalSamples = (int) Math.ceil(totalSec * SAMPLE_RATE);
         double[] mix = new double[totalSamples];
 
-        // Deterministic gentle breath-noise PRNG for wooden pipe realism
         long seed = 0x5EEDCAFE1234L;
 
         for (int c = 0; c < calls; c++) {
-            double baseSec = c * (callDurSec + CALL_GAP_SEC);
+            double baseSec = c * (callDurSec + CLASSIC_CALL_GAP_SEC);
             int guStart = (int) Math.round(baseSec * SAMPLE_RATE);
-            int gukStart = (int) Math.round((baseSec + GU_SEC + INTRA_GAP_SEC) * SAMPLE_RATE);
+            int gukStart = (int) Math.round((baseSec + CLASSIC_GU_SEC + CLASSIC_INTRA_GAP_SEC) * SAMPLE_RATE);
 
-            // Slight natural variation between repeated calls
             double pitchMul = (c % 2 == 0) ? 1.0 : 0.996;
-            seed = renderPipeNote(mix, guStart, GU_SEC, NOTE_GU_HZ * pitchMul, 0.95, seed, true);
-            seed = renderPipeNote(mix, gukStart, GUK_SEC, NOTE_GUK_HZ * pitchMul, 1.0, seed, false);
+            seed = renderPipeNote(mix, guStart, CLASSIC_GU_SEC, CLASSIC_GU_HZ * pitchMul, 0.95, seed, true);
+            seed = renderPipeNote(mix, gukStart, CLASSIC_GUK_SEC, CLASSIC_GUK_HZ * pitchMul, 1.0, seed, false);
         }
 
-        // Normalize cleanly to avoid clipping even with harmonics
+        return normalizeToPcm16(mix, volume);
+    }
+
+    private static short[] normalizeToPcm16(double[] mix, float volume) {
         double maxAbs = 0.0;
         for (double s : mix) {
             double a = Math.abs(s);
@@ -86,8 +158,8 @@ public final class CuckooSynthesizer {
         double targetPeak = 28500.0 * clampedVol;
         double scale = (maxAbs > 1e-6) ? (targetPeak / maxAbs) : 0.0;
 
-        short[] out = new short[totalSamples];
-        for (int i = 0; i < totalSamples; i++) {
+        short[] out = new short[mix.length];
+        for (int i = 0; i < mix.length; i++) {
             int val = (int) Math.round(mix[i] * scale);
             if (val > Short.MAX_VALUE) val = Short.MAX_VALUE;
             else if (val < Short.MIN_VALUE) val = Short.MIN_VALUE;
@@ -96,11 +168,126 @@ public final class CuckooSynthesizer {
         return out;
     }
 
-    /**
-     * Approximate duration of the synthesized audio in milliseconds.
-     */
-    public static long durationMs(int sampleCount) {
-        return (sampleCount * 1000L) / SAMPLE_RATE;
+    private static long renderMechanicalClick(double[] mix, int startSample, double amp, long seed) {
+        int len = (int) Math.round(0.028 * SAMPLE_RATE);
+        double prevNoise = 0.0;
+        for (int i = 0; i < len && (startSample + i) < mix.length; i++) {
+            double tSec = (double) i / SAMPLE_RATE;
+            double env = Math.sin(Math.PI * Math.min(1.0, i / (0.002 * SAMPLE_RATE)) * 0.5);
+            double woodBody = Math.sin(2.0 * Math.PI * 310.0 * tSec) * Math.exp(-tSec * 190.0)
+                    + 0.45 * Math.sin(2.0 * Math.PI * 690.0 * tSec) * Math.exp(-tSec * 280.0);
+
+            seed = seed * 6364136223846793005L + 1442695040888963407L;
+            double white = ((seed >>> 33) / (double) 0x7FFFFFFF) * 2.0 - 1.0;
+            double lpNoise = 0.78 * prevNoise + 0.22 * white;
+            prevNoise = lpNoise;
+            double latch = lpNoise * Math.exp(-tSec * 420.0) * 0.45;
+
+            mix[startSample + i] += (woodBody + latch) * env * amp;
+        }
+        return seed;
+    }
+
+    private static long renderRealisticPipeNote(
+            double[] mix,
+            int startSample,
+            double durSec,
+            double targetHz,
+            double amp,
+            long seed,
+            boolean isGu
+    ) {
+        int len = (int) Math.round(durSec * SAMPLE_RATE);
+        int attackLen = (int) Math.round(0.018 * SAMPLE_RATE);
+        int releaseLen = (int) Math.round(0.048 * SAMPLE_RATE);
+        double phase = 0.0;
+        double lpNoise1 = 0.0;
+        double lpNoise2 = 0.0;
+
+        for (int i = 0; i < len && (startSample + i) < mix.length; i++) {
+            double t = (double) i / len;
+
+            // Bellows air-pressure contour: quick build-up, warm rounded peak, natural taper
+            double env = 1.0;
+            if (i < attackLen) {
+                env = 0.5 * (1.0 - Math.cos(Math.PI * i / attackLen));
+            } else if (i > len - releaseLen) {
+                int r = len - i;
+                env = 0.5 * (1.0 - Math.cos(Math.PI * r / releaseLen));
+            }
+            double bellowsContour = isGu
+                    ? (0.88 + 0.12 * Math.sin(Math.PI * Math.min(1.0, t * 1.15)))
+                    : (0.80 + 0.20 * Math.exp(-t * 2.2));
+            double pressure = env * bellowsContour;
+
+            // Realistic flue-pipe pitch glide: attack scoop-up + bellows-end droop + micro air flutter
+            double freq;
+            double flutter = 0.0022 * Math.sin(2.0 * Math.PI * 19.0 * (i / (double) SAMPLE_RATE));
+            if (isGu) {
+                double scoop = (t < 0.14) ? (-0.040 * (1.0 - t / 0.14)) : 0.0;
+                double droop = -0.016 * t * t;
+                freq = targetHz * (1.0 + scoop + droop + flutter);
+            } else {
+                double scoop = (t < 0.12) ? (0.020 * (1.0 - t / 0.12)) : 0.0;
+                double droop = -0.032 * t * t;
+                freq = targetHz * (1.0 + scoop + droop + flutter);
+            }
+
+            phase += (2.0 * Math.PI * freq) / SAMPLE_RATE;
+
+            // Hollow wooden flue-pipe timbre: strong fundamental + warm 2nd + woody 3rd + soft 4th/5th
+            double hScale = 0.65 + 0.35 * pressure;
+            double tone = Math.sin(phase)
+                    + 0.23 * hScale * Math.sin(2.0 * phase + 0.12)
+                    + 0.17 * hScale * Math.sin(3.0 * phase + 0.35)
+                    + 0.045 * pressure * Math.sin(4.0 * phase + 0.60)
+                    + 0.018 * pressure * Math.sin(5.0 * phase + 0.90);
+
+            // Turbulent air-jet "chiff" at attack + subtle continuous pipe breath
+            seed = seed * 6364136223846793005L + 1442695040888963407L;
+            double white = ((seed >>> 33) / (double) 0x7FFFFFFF) * 2.0 - 1.0;
+            lpNoise1 = 0.72 * lpNoise1 + 0.28 * white;
+            double bandNoise = lpNoise1 - 0.68 * lpNoise2;
+            lpNoise2 = lpNoise1;
+
+            double chiffEnv = Math.exp(-t * 15.0);
+            double breath = bandNoise * (0.14 * chiffEnv + 0.035 * pressure);
+
+            mix[startSample + i] += (tone + breath) * pressure * amp;
+        }
+        return seed;
+    }
+
+    private static double[] applyWoodCabinetAndRoomReverb(double[] dry) {
+        double[] out = new double[dry.length];
+        double[] tapMs = {9.5, 17.3, 27.1, 41.0, 58.5, 79.0};
+        double[] tapGain = {0.21, 0.15, 0.105, 0.070, 0.042, 0.024};
+        int[] tapSamples = new int[tapMs.length];
+        for (int k = 0; k < tapMs.length; k++) {
+            tapSamples[k] = (int) Math.round((tapMs[k] / 1000.0) * SAMPLE_RATE);
+        }
+
+        double lpWet = 0.0;
+        for (int i = 0; i < dry.length; i++) {
+            double reflections = 0.0;
+            for (int k = 0; k < tapSamples.length; k++) {
+                int idx = i - tapSamples[k];
+                if (idx >= 0) {
+                    reflections += dry[idx] * tapGain[k];
+                }
+            }
+            // Warm wooden low-pass damping on reflections
+            lpWet = 0.62 * lpWet + 0.38 * reflections;
+            out[i] = dry[i] + lpWet;
+        }
+
+        // Smooth fade-out on the last 10 ms to guarantee zero tail click
+        int fadeOut = Math.min(dry.length, (int) Math.round(0.010 * SAMPLE_RATE));
+        for (int i = 0; i < fadeOut; i++) {
+            int idx = dry.length - 1 - i;
+            out[idx] *= (double) i / fadeOut;
+        }
+        return out;
     }
 
     private static long renderPipeNote(

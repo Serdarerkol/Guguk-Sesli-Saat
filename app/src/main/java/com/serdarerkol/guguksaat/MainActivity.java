@@ -508,6 +508,26 @@ public class MainActivity extends Activity {
         addSectionHeader(card, "Guguk sesi ve 24 saat okuma",
                 "Önce çalan guguk sesini ve ardından okunan Türkçe saatin biçimini kişiselleştirin.");
 
+        // Cuckoo sound style
+        Button cuckooSoundBtn = makeSettingRowButton("Guguk sesi tonu", cuckooSoundStyleLabel(AppPrefs.getCuckooSoundStyle(this)));
+        cuckooSoundBtn.setOnClickListener(v -> {
+            String[] labels = {
+                    "Gerçekçi ahşap guguk (Orijinal - Önerilen)",
+                    "Klasik yumuşak flüt"
+            };
+            int cur = AppPrefs.getCuckooSoundStyle(this);
+            new AlertDialog.Builder(this)
+                    .setTitle("Guguk sesi tonu")
+                    .setSingleChoiceItems(labels, cur, (d, which) -> {
+                        AppPrefs.setCuckooSoundStyle(this, which);
+                        updateSettingRowSubtitle(cuckooSoundBtn, "Guguk sesi tonu", cuckooSoundStyleLabel(which));
+                        d.dismiss();
+                    })
+                    .setNegativeButton("Vazgeç", null)
+                    .show();
+        });
+        card.addView(cuckooSoundBtn, marginBottom(8));
+
         // Cuckoo mode
         Button cuckooBtn = makeSettingRowButton("Guguk sesi sayısı", cuckooModeLabel(AppPrefs.getCuckooMode(this)));
         cuckooBtn.setOnClickListener(v -> {
@@ -912,6 +932,13 @@ public class MainActivity extends Activity {
         if (interval == 15) return "Her 15 dakikada (:00, :15, :30, :45)";
         if (interval == 30) return "Her 30 dakikada (:00 ve :30)";
         return "Sadece saat başı (:00)";
+    }
+
+    private String cuckooSoundStyleLabel(int style) {
+        if (style == CuckooSynthesizer.SOUND_CLASSIC) {
+            return "Klasik yumuşak flüt";
+        }
+        return "Gerçekçi ahşap guguk (Orijinal)";
     }
 
     private String cuckooModeLabel(int mode) {

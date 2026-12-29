@@ -224,8 +224,9 @@ public class SpeakService extends Service {
 
         final int calls = cuckooCalls;
         final float vol = volumeFloat;
+        final int soundStyle = AppPrefs.getCuckooSoundStyle(this);
         synthThread = new Thread(() -> {
-            final short[] pcm = CuckooSynthesizer.synthesize(calls, vol);
+            final short[] pcm = CuckooSynthesizer.synthesize(calls, vol, soundStyle);
             handler.post(() -> {
                 if (cancelled) return;
                 playPcm(pcm);
