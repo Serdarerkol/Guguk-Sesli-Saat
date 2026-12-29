@@ -513,7 +513,8 @@ public class MainActivity extends Activity {
         cuckooSoundBtn.setOnClickListener(v -> {
             String[] labels = {
                     "Gerçekçi ahşap guguk (Orijinal - Önerilen)",
-                    "Klasik yumuşak flüt"
+                    "Klasik yumuşak flüt",
+                    "Doğal orman guguk kuşu"
             };
             int cur = AppPrefs.getCuckooSoundStyle(this);
             new AlertDialog.Builder(this)
@@ -937,6 +938,9 @@ public class MainActivity extends Activity {
     private String cuckooSoundStyleLabel(int style) {
         if (style == CuckooSynthesizer.SOUND_CLASSIC) {
             return "Klasik yumuşak flüt";
+        }
+        if (style == CuckooSynthesizer.SOUND_NATURE_BIRD) {
+            return "Doğal orman guguk kuşu";
         }
         return "Gerçekçi ahşap guguk (Orijinal)";
     }
