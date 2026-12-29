@@ -4,6 +4,7 @@ app/build/
 local.properties
 *.keystore
 *.jks
+keystore.properties
 *.apk
 .DS_Store
 .idea/

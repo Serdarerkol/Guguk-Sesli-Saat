@@ -6,9 +6,24 @@ ANDROID_HOME="${ANDROID_HOME:-/opt/android-sdk}"
 BUILD_TOOLS="${BUILD_TOOLS:-$ANDROID_HOME/build-tools/35.0.0}"
 PLATFORM="${PLATFORM:-$ANDROID_HOME/platforms/android-35/android.jar}"
 OUT="app/build/direct_apk"
-APK_DIR="app/build/outputs/apk/debug"
-APK_OUT="$APK_DIR/app-debug.apk"
-KS="${DEBUG_KEYSTORE:-$HOME/.android/debug.keystore}"
+VERSION_CODE=$(grep -E "versionCode[[:space:]]+[0-9]+" app/build.gradle | awk '{print $2}' | head -n1)
+VERSION_NAME=$(grep -E "versionName[[:space:]]+'[^']+'" app/build.gradle | sed -E "s/.*'([^']+)'.*/\1/" | head -n1)
+
+if [ -f "keystore.properties" ]; then
+  STORE_FILE=$(grep '^storeFile=' keystore.properties | cut -d= -f2-)
+  STORE_PASS=$(grep '^storePassword=' keystore.properties | cut -d= -f2-)
+  KEY_ALIAS=$(grep '^keyAlias=' keystore.properties | cut -d= -f2-)
+  KEY_PASS=$(grep '^keyPassword=' keystore.properties | cut -d= -f2-)
+  APK_DIR="app/build/outputs/apk/release"
+  APK_OUT="$APK_DIR/app-release.apk"
+else
+  STORE_FILE="${DEBUG_KEYSTORE:-$HOME/.android/debug.keystore}"
+  STORE_PASS="android"
+  KEY_ALIAS="androiddebugkey"
+  KEY_PASS="android"
+  APK_DIR="app/build/outputs/apk/debug"
+  APK_OUT="$APK_DIR/app-debug.apk"
+fi
 
 rm -rf "$OUT"
 mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex" "$APK_DIR"
@@ -23,8 +38,8 @@ sed 's|<manifest xmlns:android="http://schemas.android.com/apk/res/android">|<ma
   --manifest "$OUT/AndroidManifest.xml" \
   --min-sdk-version 26 \
   --target-sdk-version 35 \
-  --version-code 2 \
-  --version-name 2.0.0 \
+  --version-code "$VERSION_CODE" \
+  --version-name "$VERSION_NAME" \
   --java "$OUT/gen" \
   -o "$OUT/base.apk" \
   "$OUT/res_compiled.zip"
@@ -44,18 +59,18 @@ PY
 
 "$BUILD_TOOLS/zipalign" -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 
-if [ ! -f "$KS" ]; then
-  mkdir -p "$(dirname "$KS")"
-  keytool -genkeypair -keystore "$KS" -storepass android -alias androiddebugkey \
-    -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+if [ ! -f "$STORE_FILE" ]; then
+  mkdir -p "$(dirname "$STORE_FILE")"
+  keytool -genkeypair -keystore "$STORE_FILE" -storepass "$STORE_PASS" -alias "$KEY_ALIAS" \
+    -keypass "$KEY_PASS" -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=Android Debug,O=Android,C=US"
 fi
 
 "$BUILD_TOOLS/apksigner" sign \
-  --ks "$KS" \
-  --ks-pass pass:android \
-  --ks-key-alias androiddebugkey \
-  --key-pass pass:android \
+  --ks "$STORE_FILE" \
+  --ks-pass "pass:$STORE_PASS" \
+  --ks-key-alias "$KEY_ALIAS" \
+  --key-pass "pass:$KEY_PASS" \
   --out "$APK_OUT" \
   "$OUT/aligned.apk"
 
